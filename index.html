@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aster Studio</title>
+  <style>
+    :root {
+      --bg: #f6efe5;
+      --surface: rgba(255, 251, 246, 0.82);
+      --surface-strong: #fffaf2;
+      --text: #1f1a17;
+      --muted: #65584f;
+      --accent: #d95d39;
+      --accent-deep: #8f321b;
+      --accent-soft: #f0b586;
+      --line: rgba(31, 26, 23, 0.1);
+      --shadow: 0 24px 80px rgba(73, 40, 28, 0.16);
+      --radius: 28px;
+      --max-width: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top left, rgba(217, 93, 57, 0.18), transparent 30%),
+        radial-gradient(circle at right 20%, rgba(143, 50, 27, 0.16), transparent 28%),
+        linear-gradient(180deg, #fff8ef 0%, var(--bg) 55%, #efe1d0 100%);
+      color: var(--text);
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page-shell {
+      position: relative;
+      overflow: hidden;
+      min-height: 100vh;
+    }
+
+    .page-shell::before,
+    .page-shell::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(10px);
+      z-index: 0;
+    }
+
+    .page-shell::before {
+      width: 24rem;
+      height: 24rem;
+      background: rgba(240, 181, 134, 0.28);
+      top: -8rem;
+      right: -9rem;
+    }
+
+    .page-shell::after {
+      width: 20rem;
+      height: 20rem;
+      background: rgba(143, 50, 27, 0.08);
+      left: -7rem;
+      top: 28rem;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(calc(100% - 2rem), var(--max-width));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      padding: 1.2rem 0;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 242, 0.7);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(90, 47, 35, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff8ef;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.4rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .nav-cta,
+    .hero-actions a,
+    .showcase-copy a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      min-height: 3rem;
+      padding: 0 1.25rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .nav-cta:hover,
+    .hero-actions a:hover,
+    .showcase-copy a:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-primary {
+      color: #fff9f1;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+      box-shadow: 0 14px 30px rgba(143, 50, 27, 0.24);
+    }
+
+    .button-secondary {
+      border: 1px solid rgba(31, 26, 23, 0.12);
+      background: rgba(255, 252, 247, 0.74);
+      color: var(--text);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 2rem;
+      align-items: center;
+      padding: 2rem 0 3.5rem;
+    }
+
+    .hero-copy,
+    .hero-visual {
+      animation: rise 0.9s ease both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(143, 50, 27, 0.14);
+      background: rgba(255, 248, 239, 0.76);
+      color: var(--accent-deep);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin: 1.2rem 0 1rem;
+      font-size: clamp(3.2rem, 8vw, 6.1rem);
+      line-height: 0.93;
+      font-weight: 700;
+      max-width: 10ch;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 34rem;
+      font-size: 1.08rem;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 1.8rem;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .metric {
+      padding: 1rem 1rem 1.1rem;
+      border-radius: 20px;
+      background: rgba(255, 251, 246, 0.7);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.7rem;
+      line-height: 1;
+      margin-bottom: 0.45rem;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .hero-visual {
+      position: relative;
+      min-height: 40rem;
+    }
+
+    .hero-card {
+      position: absolute;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: var(--surface-strong);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+    }
+
+    .hero-card.large {
+      inset: 0 4rem 5rem 0;
+      background:
+        linear-gradient(180deg, rgba(31, 26, 23, 0.08), transparent 28%),
+        url("https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80") center/cover;
+    }
+
+    .hero-card.small {
+      width: min(16rem, 55%);
+      right: 0;
+      bottom: 1rem;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      padding: 1rem;
+    }
+
+    .hero-card.small strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-card.small p,
+    .hero-card.small span {
+      color: var(--muted);
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .mini-tile {
+      padding: 0.85rem;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+    }
+
+    .mini-tile strong {
+      font-size: 1.1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .mini-tile span {
+      font-size: 0.82rem;
+    }
+
+    .section {
+      padding: 1rem 0 4.5rem;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1;
+      max-width: 9ch;
+    }
+
+    .section-heading p {
+      margin: 0;
+      max-width: 28rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .services {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .service {
+      min-height: 18rem;
+      padding: 1.4rem;
+      border-radius: var(--radius);
+      background: rgba(255, 251, 246, 0.68);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+      box-shadow: 0 18px 40px rgba(95, 55, 39, 0.08);
+    }
+
+    .service-index {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin-bottom: 3rem;
+      color: #fff8ef;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+      font-size: 0.9rem;
+    }
+
+    .service h3 {
+      margin: 0 0 0.8rem;
+      font-size: 1.5rem;
+    }
+
+    .service p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 0.98rem;
+    }
+
+    .showcase {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .showcase-panel {
+      min-height: 27rem;
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(31, 26, 23, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .showcase-panel.image {
+      background:
+        linear-gradient(180deg, rgba(20, 15, 10, 0.18), rgba(20, 15, 10, 0.02)),
+        url("https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80") center/cover;
+    }
+
+    .showcase-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.6rem;
+      background: rgba(255, 250, 242, 0.72);
+      backdrop-filter: blur(12px);
+    }
+
+    .showcase-copy h3 {
+      margin: 0 0 0.9rem;
+      font-size: 2rem;
+      line-height: 1.05;
+      max-width: 11ch;
+    }
+
+    .showcase-copy p {
+      margin: 0 0 1.2rem;
+      max-width: 30rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .quote {
+      padding-top: 1.3rem;
+      border-top: 1px solid rgba(31, 26, 23, 0.1);
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .quote strong {
+      display: block;
+      color: var(--text);
+      margin-top: 0.8rem;
+    }
+
+    .cta {
+      padding-bottom: 5rem;
+    }
+
+    .cta-panel {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1rem;
+      padding: 1.3rem;
+      border-radius: calc(var(--radius) + 8px);
+      background: linear-gradient(135deg, rgba(255, 249, 240, 0.88), rgba(240, 181, 134, 0.42));
+      border: 1px solid rgba(31, 26, 23, 0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .cta-copy,
+    .cta-form {
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      background: rgba(255, 252, 247, 0.76);
+      border: 1px solid rgba(31, 26, 23, 0.06);
+    }
+
+    .cta-copy h2 {
+      margin: 0 0 1rem;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 0.97;
+      max-width: 10ch;
+    }
+
+    .cta-copy p,
+    .site-footer p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .cta-details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 1.5rem;
+    }
+
+    .cta-details div {
+      padding: 0.95rem;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+    }
+
+    .cta-details strong {
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .cta-form form {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .cta-form label {
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .cta-form input,
+    .cta-form textarea {
+      width: 100%;
+      border: 1px solid rgba(31, 26, 23, 0.12);
+      border-radius: 18px;
+      padding: 0.95rem 1rem;
+      font: inherit;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.82);
+      resize: vertical;
+    }
+
+    .cta-form textarea {
+      min-height: 8rem;
+    }
+
+    .cta-form button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .site-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0 0 2rem;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .nav {
+        border-radius: 28px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero,
+      .showcase,
+      .cta-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        min-height: 32rem;
+      }
+
+      .services {
+        grid-template-columns: 1fr;
+      }
+
+      .section-heading {
+        flex-direction: column;
+        align-items: start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        width: min(calc(100% - 1.2rem), var(--max-width));
+      }
+
+      .nav {
+        padding: 0.9rem 1rem;
+      }
+
+      h1 {
+        max-width: 100%;
+      }
+
+      .hero {
+        padding-top: 1rem;
+      }
+
+      .hero-metrics,
+      .cta-details {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        min-height: 25rem;
+      }
+
+      .hero-card.large {
+        inset: 0 1.8rem 5rem 0;
+      }
+
+      .hero-card.small {
+        width: calc(100% - 2rem);
+      }
+
+      .site-footer {
+        flex-direction: column;
+        align-items: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container">
+        <nav class="nav">
+          <a class="brand" href="#top">
+            <span class="brand-mark">A</span>
+            <span>Aster Studio</span>
+          </a>
+          <div class="nav-links">
+            <a href="#services">Services</a>
+            <a href="#work">Work</a>
+            <a href="#contact">Contact</a>
+          </div>
+          <a class="nav-cta button-secondary" href="#contact">Book a Call</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero">
+          <div class="hero-copy">
+            <div class="eyebrow">Brand strategy and digital craft</div>
+            <h1>Build a sharper first impression online.</h1>
+            <p>
+              Aster Studio helps modern brands launch landing pages that feel polished, move quickly,
+              and convert without looking generic. Strategy, copy, and design ship as one system.
+            </p>
+            <div class="hero-actions">
+              <a class="button-primary" href="#contact">Start your project</a>
+              <a class="button-secondary" href="#work">See featured work</a>
+            </div>
+            <div class="hero-metrics">
+              <div class="metric">
+                <strong>32+</strong>
+                <span>Launches across SaaS, creative, and hospitality teams.</span>
+              </div>
+              <div class="metric">
+                <strong>14d</strong>
+                <span>Average turnaround for a production-ready campaign page.</span>
+              </div>
+              <div class="metric">
+                <strong>4.9/5</strong>
+                <span>Client rating from teams that needed speed without template work.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-card large"></div>
+            <div class="hero-card small">
+              <strong>Conversion review</strong>
+              <p>Messaging, structure, and visual hierarchy aligned before development starts.</p>
+              <div class="mini-grid">
+                <div class="mini-tile">
+                  <strong>71%</strong>
+                  <span>More demo clicks</span>
+                </div>
+                <div class="mini-tile">
+                  <strong>2.4x</strong>
+                  <span>Longer page depth</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="services">
+        <div class="container">
+          <div class="section-heading">
+            <h2>Designed to carry the whole pitch.</h2>
+            <p>
+              The page has to sell the idea in seconds, then keep earning attention as visitors scroll.
+              Every section here is built around that job.
+            </p>
+          </div>
+          <div class="services">
+            <article class="service">
+              <div class="service-index">01</div>
+              <h3>Positioning</h3>
+              <p>
+                Clear audience framing, sharper headline structure, and copy that explains the offer without
+                burying the value in filler.
+              </p>
+            </article>
+            <article class="service">
+              <div class="service-index">02</div>
+              <h3>Visual system</h3>
+              <p>
+                A landing page look that feels intentional on first load, with typography, rhythm, and imagery
+                carrying the brand instead of default UI patterns.
+              </p>
+            </article>
+            <article class="service">
+              <div class="service-index">03</div>
+              <h3>Launch build</h3>
+              <p>
+                Responsive implementation, production-ready sections, and a handoff that does not collapse
+                once real content and traffic arrive.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="work">
+        <div class="container">
+          <div class="showcase">
+            <div class="showcase-panel image"></div>
+            <div class="showcase-panel showcase-copy">
+              <div>
+                <div class="eyebrow">Featured direction</div>
+                <h3>Editorial warmth with a sales-focused spine.</h3>
+                <p>
+                  This concept leans into a richer, more tactile look so the brand feels premium without becoming
+                  decorative. The layout stays practical: clear CTA flow, restrained section count, and enough
+                  proof to support the close.
+                </p>
+                <a class="button-primary" href="#contact">Discuss a custom build</a>
+              </div>
+              <div class="quote">
+                “We needed a page that looked more considered than a startup template, but still sold the offer
+                quickly. This is the first version that did both.”
+                <strong>Elena Hart, Marketing Lead</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta" id="contact">
+        <div class="container">
+          <div class="cta-panel">
+            <div class="cta-copy">
+              <div class="eyebrow">Ready to launch</div>
+              <h2>Bring the next campaign page into shape.</h2>
+              <p>
+                Share the offer, deadline, and what feels off in the current page. The response should be quick,
+                practical, and production-minded.
+              </p>
+              <div class="cta-details">
+                <div>
+                  <strong>Fast scope</strong>
+                  <span>Initial direction within two working days.</span>
+                </div>
+                <div>
+                  <strong>Built for mobile</strong>
+                  <span>Responsive from the first layout pass.</span>
+                </div>
+              </div>
+            </div>
+            <div class="cta-form">
+              <form>
+                <label>
+                  Name
+                  <input type="text" name="name" placeholder="Your name">
+                </label>
+                <label>
+                  Email
+                  <input type="email" name="email" placeholder="you@company.com">
+                </label>
+                <label>
+                  Project brief
+                  <textarea name="brief" placeholder="Landing page for product launch, waitlist, or campaign"></textarea>
+                </label>
+                <button class="nav-cta button-primary" type="submit">Send inquiry</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      <p>Aster Studio. Brand-led landing pages for teams that need clarity and momentum.</p>
+      <p>hello@asterstudio.co</p>
+    </footer>
+  </div>
+</body>
+</html>
