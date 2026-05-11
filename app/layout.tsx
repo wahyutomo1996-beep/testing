@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AIHub Nusantara | Direktori Tools AI Indonesia",
+  title: "AIHub Nusantara — Marketplace AI Tools Indonesia",
   description:
-    "Template marketplace AI tools bergaya direktori modern untuk menemukan, membandingkan, dan mengirim tools AI.",
+    "Marketplace modern untuk menjelajahi, membandingkan, dan mengadopsi tools AI terbaik untuk bisnis Indonesia.",
 };
 
 export default function RootLayout({
@@ -14,6 +14,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

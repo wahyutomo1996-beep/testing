@@ -1,0 +1,306 @@
+export type AccountType = "Private" | "Shared" | "Redeem" | "Akun Sendiri";
+export type PlanCategory =
+  | "Produktivitas"
+  | "Coding"
+  | "Desain"
+  | "Video & Visual"
+  | "Musik & Audio"
+  | "Presentasi"
+  | "Riset";
+
+export type AIPlan = {
+  id: string;
+  name: string;
+  slug: string;
+  tagline: string;
+  highlights: string[];
+  category: PlanCategory;
+  price: number;
+  normalPrice: number;
+  accountType: AccountType;
+  duration: string;
+  stock: number;
+  badge?: "Best Seller" | "Promo" | "New" | "Hot" | "Limited";
+  icon: string;
+  accent: string; // gradient
+};
+
+export const PLAN_CATEGORIES: PlanCategory[] = [
+  "Produktivitas",
+  "Coding",
+  "Desain",
+  "Video & Visual",
+  "Musik & Audio",
+  "Presentasi",
+  "Riset",
+];
+
+export const aiPlans: AIPlan[] = [
+  {
+    id: "chatgpt-plus",
+    name: "ChatGPT Plus",
+    slug: "chatgpt-plus",
+    tagline: "GPT-4o, DALL·E, browsing, file upload",
+    highlights: ["Akses GPT-4o & o1", "DALL·E image gen", "Browsing + file"],
+    category: "Produktivitas",
+    price: 79000,
+    normalPrice: 350000,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 24,
+    badge: "Best Seller",
+    icon: "🤖",
+    accent: "linear-gradient(135deg, #10a37f, #1fd197)",
+  },
+  {
+    id: "claude-pro",
+    name: "Claude Pro",
+    slug: "claude-pro",
+    tagline: "Anthropic Claude 3.5 Sonnet + 200K context",
+    highlights: ["Claude 3.5 Sonnet", "Context 200K token", "Projects & artifacts"],
+    category: "Produktivitas",
+    price: 65000,
+    normalPrice: 355000,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 12,
+    badge: "Hot",
+    icon: "🧠",
+    accent: "linear-gradient(135deg, #d97757, #ff9e6e)",
+  },
+  {
+    id: "gemini-advanced",
+    name: "Gemini Advanced",
+    slug: "gemini-advanced",
+    tagline: "Gemini 2.0 Pro + 2TB Google One",
+    highlights: ["Gemini 2.0 Pro", "2TB Drive", "Deep Research"],
+    category: "Produktivitas",
+    price: 35000,
+    normalPrice: 349000,
+    accountType: "Akun Sendiri",
+    duration: "30 hari",
+    stock: 31,
+    badge: "Promo",
+    icon: "✦",
+    accent: "linear-gradient(135deg, #4285f4, #a855f7)",
+  },
+  {
+    id: "perplexity-pro",
+    name: "Perplexity Pro",
+    slug: "perplexity-pro",
+    tagline: "AI search engine dengan sumber terverifikasi",
+    highlights: ["Pro Search unlimited", "GPT-4o + Claude", "Upload file"],
+    category: "Riset",
+    price: 25000,
+    normalPrice: 350000,
+    accountType: "Shared",
+    duration: "30 hari",
+    stock: 58,
+    badge: "Best Seller",
+    icon: "🔎",
+    accent: "linear-gradient(135deg, #1f9ea0, #34d3d5)",
+  },
+  {
+    id: "grok-pro",
+    name: "Super Grok",
+    slug: "grok-pro",
+    tagline: "Grok 3 dengan akses real-time X",
+    highlights: ["Grok 3 model", "Real-time data", "Image & voice"],
+    category: "Produktivitas",
+    price: 89000,
+    normalPrice: 549000,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 9,
+    badge: "Limited",
+    icon: "⚡",
+    accent: "linear-gradient(135deg, #111, #555)",
+  },
+  {
+    id: "midjourney",
+    name: "Midjourney Pro",
+    slug: "midjourney",
+    tagline: "Image generator premium dengan v6.1",
+    highlights: ["V6.1 model", "Fast hours 15h", "Stealth mode"],
+    category: "Desain",
+    price: 120000,
+    normalPrice: 480000,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 7,
+    badge: "Hot",
+    icon: "🎨",
+    accent: "linear-gradient(135deg, #0f1022, #5b3cff)",
+  },
+  {
+    id: "leonardo-ai",
+    name: "Leonardo AI",
+    slug: "leonardo-ai",
+    tagline: "Generator visual + asset 3D realtime",
+    highlights: ["Phoenix model", "Upscale 4K", "Motion video"],
+    category: "Video & Visual",
+    price: 45000,
+    normalPrice: 185000,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 19,
+    badge: "Promo",
+    icon: "🦉",
+    accent: "linear-gradient(135deg, #7c3aed, #ec4899)",
+  },
+  {
+    id: "runway-ml",
+    name: "Runway Gen-3",
+    slug: "runway-ml",
+    tagline: "AI video editor dengan model Gen-3 Alpha",
+    highlights: ["Gen-3 Alpha", "Motion brush", "Green screen"],
+    category: "Video & Visual",
+    price: 89000,
+    normalPrice: 420000,
+    accountType: "Shared",
+    duration: "30 hari",
+    stock: 14,
+    badge: "New",
+    icon: "🎬",
+    accent: "linear-gradient(135deg, #06b6d4, #3b82f6)",
+  },
+  {
+    id: "suno-ai",
+    name: "Suno AI Pro",
+    slug: "suno-ai",
+    tagline: "AI music generator full song + lirik",
+    highlights: ["V4 model", "Custom lyrics", "Commercial use"],
+    category: "Musik & Audio",
+    price: 99000,
+    normalPrice: 165000,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 22,
+    icon: "🎵",
+    accent: "linear-gradient(135deg, #f59e0b, #ef4444)",
+  },
+  {
+    id: "cursor-pro",
+    name: "Cursor Pro",
+    slug: "cursor-pro",
+    tagline: "AI code editor dengan Claude Sonnet + GPT",
+    highlights: ["Composer agent", "500 fast requests", "Codebase indexing"],
+    category: "Coding",
+    price: 250000,
+    normalPrice: 360000,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 16,
+    badge: "Hot",
+    icon: "⌨️",
+    accent: "linear-gradient(135deg, #6366f1, #ec4899)",
+  },
+  {
+    id: "bolt-new",
+    name: "Bolt.new Pro",
+    slug: "bolt-new",
+    tagline: "AI app builder full-stack in browser",
+    highlights: ["Token 10M/bulan", "Deploy Netlify", "Stackblitz Pro"],
+    category: "Coding",
+    price: 95000,
+    normalPrice: 400000,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 11,
+    icon: "⚡",
+    accent: "linear-gradient(135deg, #eab308, #f97316)",
+  },
+  {
+    id: "kling-ai",
+    name: "Kling AI",
+    slug: "kling-ai",
+    tagline: "Text-to-video generator sinematik",
+    highlights: ["Model 1.6 Pro", "Motion fisika", "Durasi 10 detik"],
+    category: "Video & Visual",
+    price: 85000,
+    normalPrice: 530000,
+    accountType: "Akun Sendiri",
+    duration: "30 hari",
+    stock: 8,
+    badge: "New",
+    icon: "🎞️",
+    accent: "linear-gradient(135deg, #0ea5e9, #10b981)",
+  },
+  {
+    id: "figma-pro",
+    name: "Figma Pro",
+    slug: "figma-pro",
+    tagline: "Professional design platform + AI features",
+    highlights: ["Unlimited files", "Dev mode", "Figma AI"],
+    category: "Desain",
+    price: 35000,
+    normalPrice: 44996,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 27,
+    icon: "◆",
+    accent: "linear-gradient(135deg, #a855f7, #f43f5e)",
+  },
+  {
+    id: "gamma-ai",
+    name: "Gamma AI Pro",
+    slug: "gamma-ai",
+    tagline: "AI presentation + doc generator",
+    highlights: ["Unlimited gamma", "Remove watermark", "Custom theme"],
+    category: "Presentasi",
+    price: 85000,
+    normalPrice: 200000,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 15,
+    badge: "Promo",
+    icon: "📊",
+    accent: "linear-gradient(135deg, #8b5cf6, #06b6d4)",
+  },
+  {
+    id: "chatgpt-enterprise",
+    name: "ChatGPT Enterprise",
+    slug: "chatgpt-enterprise",
+    tagline: "GPT-4 unlimited + advanced features",
+    highlights: ["Unlimited GPT-4", "32K context", "Data encryption"],
+    category: "Produktivitas",
+    price: 85000,
+    normalPrice: 350000,
+    accountType: "Akun Sendiri",
+    duration: "30 hari",
+    stock: 6,
+    badge: "Best Seller",
+    icon: "🏢",
+    accent: "linear-gradient(135deg, #059669, #0ea5e9)",
+  },
+  {
+    id: "notion-ai",
+    name: "Notion AI",
+    slug: "notion-ai",
+    tagline: "AI built into your workspace",
+    highlights: ["Q&A docs", "Writing assistant", "Database auto-fill"],
+    category: "Produktivitas",
+    price: 49000,
+    normalPrice: 160000,
+    accountType: "Private",
+    duration: "30 hari",
+    stock: 20,
+    icon: "📝",
+    accent: "linear-gradient(135deg, #111, #6b7280)",
+  },
+];
+
+export function formatIDR(n: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  })
+    .format(n)
+    .replace(/\s/g, " ");
+}
+
+export function discountPercent(price: number, normal: number): number {
+  if (normal <= 0 || price >= normal) return 0;
+  return Math.round(((normal - price) / normal) * 100);
+}

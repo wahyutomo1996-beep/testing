@@ -1,7 +1,14 @@
 "use client";
 
-import Image from "next/image";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import Chatbot from "./components/Chatbot";
+import AIStore from "./components/AIStore";
+import Cart, { CartItem } from "./components/Cart";
+import FaqAccordion from "./components/FaqAccordion";
+import Testimonials from "./components/Testimonials";
+import LiveTicker from "./components/LiveTicker";
+import BrandLogo from "./components/BrandLogo";
+import { AIPlan } from "./lib/aiPlans";
 
 type Tool = {
   id: string;
@@ -21,15 +28,15 @@ type ShowcaseItem = {
   metric: string;
 };
 
-type ActivePage = "home" | "tools" | "services" | "enterprise" | "submit";
+type ActivePage = "home" | "store" | "tools" | "services" | "enterprise" | "submit";
 
 const categories = [
-  { name: "Chatbot", count: "128 tools", tone: "teal" },
-  { name: "Desain", count: "96 tools", tone: "amber" },
-  { name: "Produktivitas", count: "84 tools", tone: "blue" },
-  { name: "Video", count: "71 tools", tone: "green" },
-  { name: "Marketing", count: "63 tools", tone: "rose" },
-  { name: "Coding", count: "58 tools", tone: "violet" },
+  { name: "Chatbot", count: "128 tools", tone: "teal", icon: "💬" },
+  { name: "Desain", count: "96 tools", tone: "amber", icon: "🎨" },
+  { name: "Produktivitas", count: "84 tools", tone: "blue", icon: "⚡" },
+  { name: "Video", count: "71 tools", tone: "green", icon: "🎬" },
+  { name: "Marketing", count: "63 tools", tone: "rose", icon: "📣" },
+  { name: "Coding", count: "58 tools", tone: "violet", icon: "⌨️" },
 ];
 
 const initialTools: Tool[] = [
@@ -168,9 +175,18 @@ const enterpriseSolutions: ShowcaseItem[] = [
 ];
 
 const steps = [
-  "Temukan tools berdasarkan kategori atau kebutuhan kerja.",
-  "Bandingkan rating, harga, fitur, dan kegunaan utama.",
-  "Simpan pilihan terbaik atau ajukan tools baru ke kurator.",
+  {
+    title: "Jelajahi & filter",
+    desc: "Cari tools berdasarkan kategori, harga, atau kebutuhan kerja secara real-time.",
+  },
+  {
+    title: "Bandingkan cepat",
+    desc: "Lihat fitur utama, rating, dan model harga dalam satu tampilan ringkas.",
+  },
+  {
+    title: "Konsultasi dengan AI",
+    desc: "Tanya asisten Nusa untuk rekomendasi yang disesuaikan dengan konteks bisnismu.",
+  },
 ];
 
 function ShowcaseCard({
@@ -193,11 +209,20 @@ function ShowcaseCard({
         ))}
       </div>
       <button type="button" onClick={() => onSelect(item)}>
-        {actionLabel}
+        {actionLabel} →
       </button>
     </article>
   );
 }
+
+const NAV_ITEMS: { id: ActivePage; label: string }[] = [
+  { id: "home", label: "Home" },
+  { id: "store", label: "AI Store" },
+  { id: "tools", label: "Tools" },
+  { id: "services", label: "Services" },
+  { id: "enterprise", label: "Enterprise" },
+  { id: "submit", label: "Submit" },
+];
 
 export default function Home() {
   const [activePage, setActivePage] = useState<ActivePage>("home");
@@ -212,6 +237,48 @@ export default function Home() {
   const [selectedShowcase, setSelectedShowcase] = useState<ShowcaseItem | null>(null);
   const [inquiryType, setInquiryType] = useState("Service");
   const [inquiryStatus, setInquiryStatus] = useState("");
+
+  // Cart state
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const cartCount = useMemo(() => cart.reduce((n, it) => n + it.qty, 0), [cart]);
+
+  function addToCart(plan: AIPlan) {
+    setCart((prev) => {
+      const existing = prev.find((it) => it.id === plan.id);
+      if (existing) {
+        return prev.map((it) =>
+          it.id === plan.id ? { ...it, qty: it.qty + 1 } : it,
+        );
+      }
+      return [...prev, { ...plan, qty: 1 }];
+    });
+    setToast(`${plan.name} ditambahkan`);
+  }
+
+  function incCart(id: string) {
+    setCart((prev) => prev.map((it) => (it.id === id ? { ...it, qty: it.qty + 1 } : it)));
+  }
+
+  function decCart(id: string) {
+    setCart((prev) =>
+      prev
+        .map((it) => (it.id === id ? { ...it, qty: Math.max(0, it.qty - 1) } : it))
+        .filter((it) => it.qty > 0),
+    );
+  }
+
+  function removeCart(id: string) {
+    setCart((prev) => prev.filter((it) => it.id !== id));
+  }
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   const tools = useMemo(() => [...submittedTools, ...initialTools], [submittedTools]);
   const totalSolutions = useMemo(
@@ -243,7 +310,9 @@ export default function Home() {
     setActivePage(page);
     setActiveCategory(category);
     setIsMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
@@ -315,77 +384,96 @@ export default function Home() {
     setInquiryType(type);
     setInquiryStatus("");
     setActivePage(type === "Enterprise" ? "enterprise" : "services");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   return (
     <main>
       <header className="site-header">
         <nav className="nav container" aria-label="Navigasi utama">
-          <button className="brand brand-button" type="button" onClick={() => navigateToPage("home")}>
+          <button className="brand" type="button" onClick={() => navigateToPage("home")}>
             <span className="brand-mark">AI</span>
             <span>AIHub Nusantara</span>
           </button>
-          <button
-            className="menu-toggle"
-            type="button"
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setIsMenuOpen((open) => !open)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
+
           <div className={`nav-links ${isMenuOpen ? "is-open" : ""}`} id="mobile-menu">
-            <button type="button" onClick={() => navigateToPage("home")}>
-              Home
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={activePage === item.id ? "is-active" : ""}
+                onClick={() => navigateToPage(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="nav-right">
+            <button
+              type="button"
+              className="cart-nav"
+              onClick={() => setCartOpen(true)}
+              aria-label={`Buka keranjang, ${cartCount} item`}
+            >
+              <span aria-hidden>🛒</span>
+              {cartCount > 0 ? <span className="cart-badge">{cartCount}</span> : null}
             </button>
-            <button type="button" onClick={() => navigateToPage("tools")}>
-              Tools
+
+            <button
+              className="menu-toggle"
+              type="button"
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setIsMenuOpen((open) => !open)}
+            >
+              <span />
+              <span />
+              <span />
             </button>
-            <button type="button" onClick={() => navigateToPage("services")}>
-              Services
-            </button>
-            <button type="button" onClick={() => navigateToPage("enterprise")}>
-              Enterprise
-            </button>
-            <button type="button" onClick={() => navigateToPage("submit")}>
-              Submit
+
+            <button
+              className="nav-action"
+              type="button"
+              onClick={() => navigateToPage("store")}
+            >
+              Belanja →
             </button>
           </div>
-          <button className="nav-action" type="button" onClick={() => navigateToPage("tools")}>
-            Jelajahi
-          </button>
         </nav>
       </header>
 
       {activePage === "home" ? (
         <>
-          <section className="hero view-panel">
+          <section className="hero">
             <div className="container hero-grid">
               <div className="hero-copy">
-                <p className="eyebrow">Direktori AI untuk kreator dan bisnis Indonesia</p>
-                <h1>Temukan tools AI yang benar-benar cocok untuk pekerjaanmu.</h1>
+                <p className="eyebrow">Marketplace AI Tools #1 di Indonesia</p>
+                <h1>
+                  Akses <span className="gradient-text">AI Premium</span> legal,
+                  harga paling ramah kantong.
+                </h1>
                 <p className="hero-lead">
-                  Marketplace kurasi untuk mencari, membandingkan, dan menemukan tools AI
-                  berdasarkan kategori, harga, rating, dan kasus penggunaan yang jelas.
+                  ChatGPT, Claude, Midjourney, Perplexity, dan 14+ tools AI lainnya.
+                  Diskon sampai 93%, aktif dalam 24 jam, garansi replacement.
                 </p>
                 <form className="search-panel" role="search" onSubmit={handleSearch}>
                   <input
                     aria-label="Cari tools AI"
-                    placeholder="Cari: desain, chatbot, video, coding..."
+                    placeholder="Cari: ChatGPT, Claude, Midjourney..."
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                   />
-                  <button type="submit">Cari Tools</button>
+                  <button type="submit">Cari</button>
                 </form>
                 <div className="quick-actions">
+                  <button type="button" onClick={() => navigateToPage("store")}>
+                    🛍️ Beli AI Premium
+                  </button>
                   <button type="button" onClick={() => handleCategorySelect("Marketing")}>
                     Marketing
-                  </button>
-                  <button type="button" onClick={() => handleCategorySelect("Desain")}>
-                    Design
                   </button>
                   <button type="button" onClick={() => handleCategorySelect("Coding")}>
                     Coding
@@ -396,40 +484,92 @@ export default function Home() {
                 </div>
                 <div className="stats" aria-label="Statistik direktori">
                   <span>
-                    <strong>{tools.length}+</strong>
-                    Tools aktif
+                    <strong>17+</strong>
+                    AI Premium
                   </span>
                   <span>
-                    <strong>{categories.length}</strong>
-                    Kategori
+                    <strong>12K+</strong>
+                    Customer
                   </span>
                   <span>
-                    <strong>{savedTools.length}</strong>
-                    Disimpan
+                    <strong>93%</strong>
+                    Max diskon
                   </span>
                   <span>
-                    <strong>{totalSolutions}</strong>
-                    Solusi bisnis
+                    <strong>24h</strong>
+                    Aktivasi
                   </span>
                 </div>
               </div>
-              <div className="hero-media" aria-label="Preview marketplace AI tools">
-                <Image
-                  src="/hero-marketplace.png"
-                  alt="Preview dashboard marketplace AI tools"
-                  width={1200}
-                  height={675}
-                  priority
-                />
+              <div className="hero-media" aria-hidden>
+                <div className="hero-badge top">
+                  <span className="dot" /> AI aktif
+                </div>
+
+                <div className="hero-chat">
+                  <div className="hero-chat-head">
+                    <div className="hero-chat-avatar">N</div>
+                    <div>
+                      <strong>Nusa AI</strong>
+                      <span><span className="hero-chat-status" /> online</span>
+                    </div>
+                  </div>
+                  <div className="hero-chat-bubble bot">
+                    Halo! Mau cari AI tools buat <em>content creation</em>?
+                  </div>
+                  <div className="hero-chat-bubble user">
+                    Yang cocok buat bikin video youtube dong
+                  </div>
+                  <div className="hero-chat-bubble bot typing">
+                    <span className="typing-indicator">
+                      <span /><span /><span />
+                    </span>
+                  </div>
+                </div>
+
+                <div className="hero-chip chip-1">
+                  <div className="chip-ico" style={{ background: "linear-gradient(135deg, #10a37f, #1fd197)" }}>
+                    <BrandLogo slug="chatgpt-plus" size={20} />
+                  </div>
+                  <div>
+                    <strong>ChatGPT Plus</strong>
+                    <span>-77%</span>
+                  </div>
+                  <div className="chip-price">Rp 79K</div>
+                </div>
+
+                <div className="hero-chip chip-2">
+                  <div className="chip-ico" style={{ background: "linear-gradient(135deg, #0f1022, #5b3cff)" }}>
+                    <BrandLogo slug="midjourney" size={20} />
+                  </div>
+                  <div>
+                    <strong>Midjourney</strong>
+                    <span>-75%</span>
+                  </div>
+                  <div className="chip-price">Rp 120K</div>
+                </div>
+
+                <div className="hero-chip chip-3">
+                  <div className="chip-ico" style={{ background: "linear-gradient(135deg, #1f9ea0, #34d3d5)" }}>
+                    <BrandLogo slug="perplexity-pro" size={20} />
+                  </div>
+                  <div>
+                    <strong>Perplexity</strong>
+                    <span>-93%</span>
+                  </div>
+                  <div className="chip-price">Rp 25K</div>
+                </div>
+
+                <div className="hero-badge bottom">⚡ 500+ tools terindeks</div>
               </div>
             </div>
           </section>
 
-          <section className="section view-panel">
+          <section className="section">
             <div className="container">
               <div className="section-heading">
                 <p className="eyebrow">Kategori populer</p>
-                <h2>Pilih satu halaman sesuai pekerjaan yang ingin diselesaikan.</h2>
+                <h2>Pilih jalur sesuai pekerjaan yang ingin diselesaikan.</h2>
               </div>
               <div className="category-grid">
                 <button
@@ -439,7 +579,7 @@ export default function Home() {
                   type="button"
                   onClick={() => handleCategorySelect("Semua")}
                 >
-                  <div className="category-icon">ALL</div>
+                  <div className="category-icon">✨</div>
                   <h3>Semua</h3>
                   <p>{tools.length} tools</p>
                 </button>
@@ -452,7 +592,7 @@ export default function Home() {
                     type="button"
                     onClick={() => handleCategorySelect(category.name)}
                   >
-                    <div className="category-icon">{category.name.slice(0, 2)}</div>
+                    <div className="category-icon">{category.icon}</div>
                     <h3>{category.name === "Desain" ? "Design" : category.name}</h3>
                     <p>{category.count}</p>
                   </button>
@@ -461,7 +601,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="section view-panel">
+          <section className="section">
             <div className="container workflow">
               <div className="section-heading">
                 <p className="eyebrow">Alur pengguna</p>
@@ -469,259 +609,264 @@ export default function Home() {
               </div>
               <div className="step-grid">
                 {steps.map((step, index) => (
-                  <article className="step-card" key={step}>
+                  <article className="step-card" key={step.title}>
                     <span>{String(index + 1).padStart(2, "0")}</span>
-                    <p>{step}</p>
+                    <h3 style={{ color: "#fff", marginBottom: "0.5rem" }}>{step.title}</h3>
+                    <p>{step.desc}</p>
                   </article>
                 ))}
               </div>
             </div>
           </section>
+
+          <Testimonials />
+        </>
+      ) : null}
+
+      {activePage === "store" ? (
+        <>
+          <AIStore
+            onAddToCart={addToCart}
+            cartCount={cartCount}
+            onOpenCart={() => setCartOpen(true)}
+          />
+          <FaqAccordion />
         </>
       ) : null}
 
       {activePage === "services" ? (
-        <section className="section services-section view-panel">
-        <div className="container">
-          <div className="split-heading">
-            <div>
-              <p className="eyebrow">Services</p>
-              <h2>Layanan digital untuk mempercepat eksekusi produk.</h2>
+        <section className="section">
+          <div className="container">
+            <div className="split-heading">
+              <div>
+                <p className="eyebrow">Services</p>
+                <h2>Layanan digital untuk mempercepat eksekusi produk.</h2>
+              </div>
+              <p>
+                Paket service dibuat modular: mulai dari konsultasi, pengembangan aplikasi,
+                otomasi AI, sampai audit teknis untuk bisnis yang ingin bergerak lebih cepat.
+              </p>
             </div>
-            <p>
-              Paket service dibuat modular: mulai dari konsultasi, pengembangan aplikasi,
-              otomasi AI, sampai audit teknis untuk bisnis yang ingin bergerak lebih cepat.
-            </p>
+            <div className="showcase-grid">
+              {services.map((service) => (
+                <ShowcaseCard
+                  actionLabel="Lihat service"
+                  item={service}
+                  key={service.id}
+                  onSelect={setSelectedShowcase}
+                />
+              ))}
+            </div>
           </div>
-          <div className="showcase-grid">
-            {services.map((service) => (
-              <ShowcaseCard
-                actionLabel="Lihat service"
-                item={service}
-                key={service.id}
-                onSelect={setSelectedShowcase}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
       ) : null}
 
       {activePage === "enterprise" ? (
-        <section className="section enterprise-section view-panel">
-        <div className="container">
-          <div className="split-heading">
-            <div>
-              <p className="eyebrow">Enterprise solutions</p>
-              <h2>Dukungan operasional untuk tim yang butuh sistem lebih rapi.</h2>
+        <section className="section">
+          <div className="container">
+            <div className="split-heading">
+              <div>
+                <p className="eyebrow">Enterprise solutions</p>
+                <h2>Dukungan operasional untuk tim yang butuh sistem lebih rapi.</h2>
+              </div>
+              <p>
+                Cocok untuk bisnis yang ingin merapikan administrasi, operasional, dan laporan
+                tanpa membangun tim backend yang besar sejak awal.
+              </p>
             </div>
-            <p>
-              Cocok untuk bisnis yang ingin merapikan administrasi, operasional, dan laporan
-              tanpa membangun tim backend yang besar sejak awal.
-            </p>
+            <div className="enterprise-grid">
+              {enterpriseSolutions.map((solution) => (
+                <ShowcaseCard
+                  actionLabel="Bahas solusi"
+                  item={solution}
+                  key={solution.id}
+                  onSelect={setSelectedShowcase}
+                />
+              ))}
+            </div>
+            <div className="page-actions">
+              <button type="button" onClick={() => openInquiry("Enterprise")}>
+                Minta proposal enterprise
+              </button>
+            </div>
           </div>
-          <div className="enterprise-grid">
-            {enterpriseSolutions.map((solution) => (
-              <ShowcaseCard
-                actionLabel="Bahas solusi"
-                item={solution}
-                key={solution.id}
-                onSelect={setSelectedShowcase}
-              />
-            ))}
-          </div>
-          <div className="page-actions">
-            <button type="button" onClick={() => openInquiry("Enterprise")}>
-              Minta proposal enterprise
-            </button>
-          </div>
-        </div>
-      </section>
+        </section>
       ) : null}
 
       {activePage === "tools" ? (
-        <section className="section tools-band view-panel">
-        <div className="container tools-layout">
-          <div className="tools-intro">
-            <p className="eyebrow">Tools unggulan</p>
-            <h2>{toolsTitle}</h2>
-            <p>
-              Setiap card menonjolkan fungsi utama, model harga, dan rating agar pengunjung
-              cepat mengambil keputusan.
-            </p>
-            <div className="page-tabs" aria-label="Pilih halaman kategori">
-              {["Semua", "Marketing", "Desain", "Coding", "Service"].map((category) => (
-                <button
-                  className={
-                    category !== "Service" && activeCategory === category ? "is-active" : ""
-                  }
-                  key={category}
-                  type="button"
-                  onClick={() =>
-                    category === "Service"
-                      ? navigateToPage("services")
-                      : handleCategorySelect(category)
-                  }
-                >
-                  {category === "Desain" ? "Design" : category}
-                </button>
-              ))}
-            </div>
-            <div className="filter-row" aria-label="Filter harga">
-              {priceFilters.map((filter) => (
-                <button
-                  className={priceFilter === filter ? "is-active" : ""}
-                  key={filter}
-                  type="button"
-                  onClick={() => setPriceFilter(filter)}
-                >
-                  {filter}
-                </button>
-              ))}
-            </div>
-            <button
-              className="reset-button"
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setPriceFilter("Semua");
-                setActiveCategory("Semua");
-              }}
-            >
-              Reset filter
-            </button>
-          </div>
-          <div>
-            <div className="result-bar">
-              <span>
-                {filteredTools.length} hasil
-                {activeCategory !== "Semua" ? ` untuk ${activeCategory}` : ""}
-              </span>
-              <span>{savedTools.length} disimpan</span>
-            </div>
-            <div className="tool-list">
-              {filteredTools.length > 0 ? (
-                filteredTools.map((tool) => (
-                  <article className="tool-card" key={tool.id}>
-                    <div>
-                      <span className="tool-tag">{tool.category}</span>
-                      <h3>{tool.name}</h3>
-                      <p>{tool.desc}</p>
-                      <div className="card-actions">
-                        <button type="button" onClick={() => setSelectedTool(tool)}>
-                          Detail
-                        </button>
-                        <button type="button" onClick={() => handleSave(tool.id)}>
-                          {savedTools.includes(tool.id) ? "Tersimpan" : "Simpan"}
-                        </button>
+        <section className="section tools-band">
+          <div className="container tools-layout">
+            <aside className="tools-intro">
+              <p className="eyebrow">Tools unggulan</p>
+              <h2>{toolsTitle}</h2>
+              <p>
+                Setiap card menonjolkan fungsi utama, model harga, dan rating agar cepat
+                mengambil keputusan.
+              </p>
+              <div className="page-tabs" aria-label="Pilih kategori">
+                {["Semua", "Marketing", "Desain", "Coding"].map((category) => (
+                  <button
+                    className={activeCategory === category ? "is-active" : ""}
+                    key={category}
+                    type="button"
+                    onClick={() => handleCategorySelect(category)}
+                  >
+                    {category === "Desain" ? "Design" : category}
+                  </button>
+                ))}
+              </div>
+              <div className="filter-row" aria-label="Filter harga">
+                {priceFilters.map((filter) => (
+                  <button
+                    className={priceFilter === filter ? "is-active" : ""}
+                    key={filter}
+                    type="button"
+                    onClick={() => setPriceFilter(filter)}
+                  >
+                    {filter}
+                  </button>
+                ))}
+              </div>
+              <button
+                className="reset-button"
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setPriceFilter("Semua");
+                  setActiveCategory("Semua");
+                }}
+              >
+                Reset filter
+              </button>
+            </aside>
+            <div>
+              <div className="result-bar">
+                <span>
+                  {filteredTools.length} hasil
+                  {activeCategory !== "Semua" ? ` untuk ${activeCategory}` : ""}
+                </span>
+                <span>{savedTools.length} disimpan</span>
+              </div>
+              <div className="tool-list">
+                {filteredTools.length > 0 ? (
+                  filteredTools.map((tool) => (
+                    <article className="tool-card" key={tool.id}>
+                      <div>
+                        <span className="tool-tag">{tool.category}</span>
+                        <h3>{tool.name}</h3>
+                        <p>{tool.desc}</p>
+                        <div className="card-actions">
+                          <button type="button" onClick={() => setSelectedTool(tool)}>
+                            Detail
+                          </button>
+                          <button type="button" onClick={() => handleSave(tool.id)}>
+                            {savedTools.includes(tool.id) ? "✓ Tersimpan" : "Simpan"}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                    <div className="tool-meta">
-                      <span>{tool.price}</span>
-                      <span>{tool.rating} / 5</span>
-                      <a href={tool.url} target="_blank" rel="noreferrer">
-                        Buka
-                      </a>
-                    </div>
-                  </article>
-                ))
-              ) : (
-                <div className="empty-state">
-                  <h3>Tidak ada tools yang cocok.</h3>
-                  <p>Coba reset filter atau gunakan kata kunci yang lebih umum.</p>
-                </div>
-              )}
+                      <div className="tool-meta">
+                        <span>{tool.price}</span>
+                        <span>⭐ {tool.rating}</span>
+                        <a href={tool.url} target="_blank" rel="noreferrer">
+                          Buka →
+                        </a>
+                      </div>
+                    </article>
+                  ))
+                ) : (
+                  <div className="empty-state">
+                    <h3>Tidak ada tools yang cocok.</h3>
+                    <p>Coba reset filter atau gunakan kata kunci yang lebih umum.</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
       ) : null}
 
-      {(activePage === "services" || activePage === "enterprise") ? (
-        <section className="section consultation-section view-panel">
-        <div className="container consultation-panel">
-          <div>
-            <p className="eyebrow">Konsultasi</p>
-            <h2>Pilih kebutuhan, lalu siapkan brief awal untuk tim.</h2>
-            <p>
-              Ceritakan prioritas bisnis, skala tim, dan target implementasi agar rekomendasi
-              layanan bisa disusun dengan konteks yang tepat.
-            </p>
-            <div className="consultation-options" aria-label="Pilih tipe konsultasi">
-              {["Service", "Enterprise", "AI Tools"].map((type) => (
-                <button
-                  className={inquiryType === type ? "is-active" : ""}
-                  key={type}
-                  type="button"
-                  onClick={() => setInquiryType(type)}
-                >
-                  {type}
-                </button>
-              ))}
+      {activePage === "services" || activePage === "enterprise" ? (
+        <section className="section">
+          <div className="container consultation-panel">
+            <div>
+              <p className="eyebrow">Konsultasi</p>
+              <h2>Pilih kebutuhan, lalu siapkan brief awal untuk tim.</h2>
+              <p>
+                Ceritakan prioritas bisnis, skala tim, dan target implementasi agar rekomendasi
+                layanan bisa disusun dengan konteks yang tepat.
+              </p>
+              <div className="consultation-options" aria-label="Pilih tipe konsultasi">
+                {["Service", "Enterprise", "AI Tools"].map((type) => (
+                  <button
+                    className={inquiryType === type ? "is-active" : ""}
+                    key={type}
+                    type="button"
+                    onClick={() => setInquiryType(type)}
+                  >
+                    {type}
+                  </button>
+                ))}
+              </div>
             </div>
-            <button className="secondary-action" type="button" onClick={() => openInquiry("Enterprise")}>
-              Minta proposal enterprise
-            </button>
+            <form className="submit-form" onSubmit={handleInquiry}>
+              <label>
+                Nama
+                <input name="contactName" type="text" placeholder="Nama kontak" />
+              </label>
+              <label>
+                Perusahaan
+                <input name="company" type="text" placeholder="Nama perusahaan" />
+              </label>
+              <label>
+                Kebutuhan
+                <textarea
+                  name="needs"
+                  placeholder={`Ceritakan kebutuhan untuk ${inquiryType.toLowerCase()}`}
+                />
+              </label>
+              <button type="submit">Kirim Request {inquiryType}</button>
+              {inquiryStatus ? <div className="form-status">{inquiryStatus}</div> : null}
+            </form>
           </div>
-          <form className="submit-form" onSubmit={handleInquiry}>
-            <label>
-              Nama
-              <input name="contactName" type="text" placeholder="Nama kontak" />
-            </label>
-            <label>
-              Perusahaan
-              <input name="company" type="text" placeholder="Nama perusahaan" />
-            </label>
-            <label>
-              Kebutuhan
-              <textarea
-                name="needs"
-                placeholder={`Ceritakan kebutuhan untuk ${inquiryType.toLowerCase()}`}
-              />
-            </label>
-            <button type="submit">Kirim Request {inquiryType}</button>
-            {inquiryStatus ? <div className="form-status">{inquiryStatus}</div> : null}
-          </form>
-        </div>
-      </section>
+        </section>
       ) : null}
 
       {activePage === "submit" ? (
-        <section className="submit-section view-panel">
-        <div className="container submit-panel">
-          <div>
-            <p className="eyebrow">Submit tool</p>
-            <h2>Punya produk AI? Ajukan untuk masuk kurasi.</h2>
-            <p>
-              Bantu pengguna menemukan produkmu melalui direktori yang rapi, mudah dipindai,
-              dan relevan dengan kebutuhan kerja mereka.
-            </p>
-            {submitStatus ? <div className="form-status">{submitStatus}</div> : null}
+        <section className="section">
+          <div className="container submit-panel">
+            <div>
+              <p className="eyebrow">Submit tool</p>
+              <h2>Punya produk AI? Ajukan untuk masuk kurasi.</h2>
+              <p>
+                Bantu pengguna menemukan produkmu melalui direktori yang rapi, mudah dipindai,
+                dan relevan dengan kebutuhan kerja mereka.
+              </p>
+              {submitStatus ? <div className="form-status">{submitStatus}</div> : null}
+            </div>
+            <form className="submit-form" onSubmit={handleSubmitTool}>
+              <label>
+                Nama tool
+                <input name="name" type="text" placeholder="Contoh: ContentAI Pro" />
+              </label>
+              <label>
+                Kategori
+                <select name="category" defaultValue="">
+                  <option value="" disabled>
+                    Pilih kategori
+                  </option>
+                  {categories.map((category) => (
+                    <option key={category.name}>{category.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Deskripsi singkat
+                <textarea name="desc" placeholder="Jelaskan manfaat utama tool ini" />
+              </label>
+              <button type="submit">Kirim Pengajuan</button>
+            </form>
           </div>
-          <form className="submit-form" onSubmit={handleSubmitTool}>
-            <label>
-              Nama tool
-              <input name="name" type="text" placeholder="Contoh: ContentAI Pro" />
-            </label>
-            <label>
-              Kategori
-              <select name="category" defaultValue="">
-                <option value="" disabled>
-                  Pilih kategori
-                </option>
-                {categories.map((category) => (
-                  <option key={category.name}>{category.name}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Deskripsi singkat
-              <textarea name="desc" placeholder="Jelaskan manfaat utama tool ini" />
-            </label>
-            <button type="submit">Kirim Pengajuan</button>
-          </form>
-        </div>
-      </section>
+        </section>
       ) : null}
 
       {selectedTool ? (
@@ -734,21 +879,21 @@ export default function Home() {
             onClick={(event) => event.stopPropagation()}
           >
             <button className="modal-close" type="button" onClick={() => setSelectedTool(null)}>
-              Tutup
+              ✕
             </button>
             <span className="tool-tag">{selectedTool.category}</span>
             <h2>{selectedTool.name}</h2>
             <p>{selectedTool.desc}</p>
             <div className="modal-meta">
               <span>Harga: {selectedTool.price}</span>
-              <span>Rating: {selectedTool.rating} / 5</span>
+              <span>⭐ {selectedTool.rating} / 5</span>
             </div>
             <div className="card-actions">
               <button type="button" onClick={() => handleSave(selectedTool.id)}>
                 {savedTools.includes(selectedTool.id) ? "Hapus simpan" : "Simpan tool"}
               </button>
               <a href={selectedTool.url} target="_blank" rel="noreferrer">
-                Buka Website
+                Buka Website →
               </a>
             </div>
           </section>
@@ -768,8 +913,12 @@ export default function Home() {
             aria-label={`Detail ${selectedShowcase.title}`}
             onClick={(event) => event.stopPropagation()}
           >
-            <button className="modal-close" type="button" onClick={() => setSelectedShowcase(null)}>
-              Tutup
+            <button
+              className="modal-close"
+              type="button"
+              onClick={() => setSelectedShowcase(null)}
+            >
+              ✕
             </button>
             <span className="tool-tag">{selectedShowcase.metric}</span>
             <h2>{selectedShowcase.title}</h2>
@@ -798,11 +947,77 @@ export default function Home() {
       ) : null}
 
       <footer className="footer">
-        <div className="container footer-inner">
-          <span>AIHub Nusantara</span>
-          <span>Template marketplace AI tools berbasis Next.js</span>
+        <div className="container footer-grid">
+          <div>
+            <div className="brand" style={{ marginBottom: "1rem" }}>
+              <span className="brand-mark">AI</span>
+              <span>AIHub Nusantara</span>
+            </div>
+            <p>
+              Marketplace AI Premium Indonesia — akses ChatGPT, Claude, Midjourney, dan tools
+              AI lainnya dengan harga paling bersahabat.
+            </p>
+          </div>
+          <div>
+            <h4>Navigasi</h4>
+            <ul>
+              {NAV_ITEMS.map((n) => (
+                <li key={n.id}>
+                  <button type="button" onClick={() => navigateToPage(n.id)}>
+                    {n.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h4>Kontak</h4>
+            <ul>
+              <li>support@nusantara.ai</li>
+              <li>
+                <a
+                  href="https://wa.me/6281368968924"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  WhatsApp: +62 813-6896-8924
+                </a>
+              </li>
+              <li>Jakarta, Indonesia</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Pembayaran</h4>
+            <div className="pay-row">
+              <span>QRIS</span>
+              <span>OVO</span>
+              <span>GoPay</span>
+              <span>BCA</span>
+              <span>Mandiri</span>
+            </div>
+          </div>
+        </div>
+        <div className="container footer-bottom">
+          <span>© {new Date().getFullYear()} AIHub Nusantara. All rights reserved.</span>
+          <span>Built with Next.js · Powered by OpenRouter AI</span>
         </div>
       </footer>
+
+      <Cart
+        open={cartOpen}
+        items={cart}
+        onClose={() => setCartOpen(false)}
+        onInc={incCart}
+        onDec={decCart}
+        onRemove={removeCart}
+        onCheckout={() => setCartOpen(false)}
+      />
+
+      <LiveTicker />
+
+      {toast ? <div className="toast">✓ {toast}</div> : null}
+
+      <Chatbot />
     </main>
   );
 }
